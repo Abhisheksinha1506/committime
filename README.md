@@ -1,5 +1,3 @@
-# committime
-
 ![committime banner](docs/committime-banner.jpg)
 
 **Git-native automated time tracking with Human vs. AI split and a built-in stdio MCP server.**
