@@ -4,6 +4,8 @@ This document illustrates how `committime`, `committime-daemon`, Git (`refs/note
 
 ## System Architecture
 
+![committime architecture diagram](committime-architecture.jpg)
+
 ```mermaid
 flowchart LR
     Dev["Developer Edits"] -->|Filesystem events| Watch["fsnotify Watcher"]

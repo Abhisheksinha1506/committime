@@ -20,6 +20,8 @@
 
 ## How It Works
 
+![committime architecture diagram](docs/committime-architecture.jpg)
+
 ```mermaid
 flowchart LR
     Dev["Developer Edits"] -->|fsnotify events| Watch["Watcher"]
