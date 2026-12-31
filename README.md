@@ -1,5 +1,7 @@
 # committime
 
+![committime banner](docs/committime-banner.jpg)
+
 **Git-native automated time tracking with Human vs. AI split and a built-in stdio MCP server.**
 
 `committime` tracks active coding time per repository via a local background daemon and stores time measurements directly in Git commit metadata (`refs/notes/time-spent`)—with **zero SaaS account, zero cloud database, and zero external runtimes**.
@@ -15,6 +17,29 @@
   * `sum_commits` — Sum `total`, `human`, and `ai` time across a commit list or git range (e.g. `HEAD~5..HEAD`).
   * `punch_commit` — Manually log time onto `HEAD` with optional `source` (`human` | `ai`).
 * **Local-only daemon:** Binds strictly to `127.0.0.1:3838` and watches file activity via `fsnotify`.
+
+## How It Works
+
+```mermaid
+flowchart LR
+    Dev["Developer Edits"] -->|fsnotify events| Watch["Watcher"]
+    Claude["Claude Code / AI"] -->|PostToolUse hook| API["HTTP API (127.0.0.1:3838)"]
+    Claude <-->|JSON-RPC 2.0 stdio| MCP["committime mcp"]
+    CLI["committime CLI"] -->|HTTP GET| API
+
+    subgraph Daemon["committime-daemon"]
+        Watch -->|Wakeup / Auto-pause| Timer["Timer (total | human | ai)"]
+        API --> Keeper["Keeper"]
+        Keeper <--> Timer
+        Keeper <-->|Atomic save| Ledger["ledger.json"]
+    end
+
+    MCP -->|HTTP GET| API
+    MCP -->|git notes / rev-list| GitNotes["Git Notes\nrefs/notes/time-spent"]
+    CLI -->|punch / sum / push / pull| GitNotes
+```
+
+See [docs/architecture.md](docs/architecture.md) for the full architecture and commit lifecycle sequence diagram.
 
 ## Install & Build
 
